@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface ClienteRepository extends JpaRepository<Cliente, Integer> {
 	
 	List<Cliente> findByUsername(String username);
+	
+	List<Cliente> findByDni(String dni);
 }
 
 

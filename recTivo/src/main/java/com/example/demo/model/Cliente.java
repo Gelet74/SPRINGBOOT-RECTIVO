@@ -1,14 +1,17 @@
 package com.example.demo.model;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 @Entity
 @Table(name = "cliente")
 public class Cliente {
 
-    @Id
-    @Column(name = "IDCLIENTE")
-    private int id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "IDCLIENTE")
+	private int id;
 
     @Column(name = "nombre")
     private String nombre;
@@ -32,7 +35,9 @@ public class Cliente {
     private String telefono;
     @Column(name = "username")
     private String username;
-
+    
+    
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @Column(name = "password")
     private String password;
 

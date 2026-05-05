@@ -12,17 +12,12 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/cliente")
+@RequestMapping("/clientes")
 public class ClienteController {
 
     @Autowired
     private ClienteRepository clienteRepository;
 
-    @GetMapping
-    public List<Cliente> getClientes() {
-        return clienteRepository.findAll();
-    }
-    
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest) {
         List<Cliente> clientes = clienteRepository.findByUsername(loginRequest.getUsername());
@@ -37,5 +32,36 @@ public class ClienteController {
             return ResponseEntity.status(401).body("Contraseña incorrecta");
         }
         return ResponseEntity.ok(cliente);
+    }
+
+    @PostMapping("/registro")
+    public ResponseEntity<?> registro(@RequestBody Cliente nuevoCliente) {
+        List<Cliente> existentes = clienteRepository.findByUsername(nuevoCliente.getUsername());
+        if (!existentes.isEmpty()) {
+            return ResponseEntity.status(409).body("El username ya está en uso");
+        }
+        String passwordHasheada = BCrypt.withDefaults()
+            .hashToString(12, nuevoCliente.getPassword().toCharArray());
+        nuevoCliente.setPassword(passwordHasheada);
+        nuevoCliente.setNumPedido(0);
+        nuevoCliente.setNumFactura(0);
+        clienteRepository.save(nuevoCliente);
+        return ResponseEntity.ok(nuevoCliente);
+    }
+
+    @PutMapping("/recuperar")
+    public ResponseEntity<?> recuperarPassword(
+            @RequestParam String dni,
+            @RequestParam String nuevaPassword) {
+        List<Cliente> clientes = clienteRepository.findByDni(dni);
+        if (clientes.isEmpty()) {
+            return ResponseEntity.status(404).body("DNI no encontrado");
+        }
+        Cliente cliente = clientes.get(0);
+        String passwordHasheada = BCrypt.withDefaults()
+            .hashToString(12, nuevaPassword.toCharArray());
+        cliente.setPassword(passwordHasheada);
+        clienteRepository.save(cliente);
+        return ResponseEntity.ok().build();
     }
 }
